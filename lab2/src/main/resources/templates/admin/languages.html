@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Мови')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Мови</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <form class="card" method="post"
+          th:action="${editing != null} ? @{/admin/languages/{id}(id=${editing.id})} : @{/admin/languages}">
+        <h2 th:text="${editing != null} ? 'Редагування мови' : 'Нова мова'">Нова мова</h2>
+        <label>Код (наприклад, uk)
+            <input type="text" name="code" required maxlength="10" th:value="${editing?.code}">
+        </label>
+        <label>Назва
+            <input type="text" name="name" required th:value="${editing?.name}">
+        </label>
+        <div class="buttons">
+            <button type="submit" th:text="${editing != null} ? 'Зберегти' : 'Додати'">Додати</button>
+            <a class="btn secondary" th:if="${editing != null}" th:href="@{/admin/languages}">Скасувати</a>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Код</th><th>Назва</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${languages}">
+                <td th:text="${l.id}"></td>
+                <td th:text="${l.code}"></td>
+                <td th:text="${l.name}"></td>
+                <td class="actions">
+                    <a th:href="@{/admin/languages/{id}/edit(id=${l.id})}">Редагувати</a>
+                    <form method="post" th:action="@{/admin/languages/{id}/delete(id=${l.id})}"
+                          onsubmit="return confirm('Видалити мову?')">
+                        <button type="submit" class="danger">Видалити</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

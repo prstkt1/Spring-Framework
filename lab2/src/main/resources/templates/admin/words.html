@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Слова')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Слова</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <form class="card" method="post"
+          th:action="${editing != null} ? @{/admin/words/{id}(id=${editing.id})} : @{/admin/words}">
+        <h2 th:text="${editing != null} ? 'Редагування слова' : 'Нове слово'">Нове слово</h2>
+        <label>Слово
+            <input type="text" name="text" required th:value="${editing?.text}">
+        </label>
+        <label>Мова
+            <select name="languageId" required>
+                <option th:each="l : ${languages}" th:value="${l.id}" th:text="${l.name}"
+                        th:selected="${editing != null and editing.languageId == l.id}"></option>
+            </select>
+        </label>
+        <div class="buttons">
+            <button type="submit" th:text="${editing != null} ? 'Зберегти' : 'Додати'">Додати</button>
+            <a class="btn secondary" th:if="${editing != null}" th:href="@{/admin/words}">Скасувати</a>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Слово</th><th>Мова</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="w : ${words}">
+                <td th:text="${w.id}"></td>
+                <td th:text="${w.text}"></td>
+                <td th:text="${languagesById[w.languageId].name}"></td>
+                <td class="actions">
+                    <a th:href="@{/admin/words/{id}/edit(id=${w.id})}">Редагувати</a>
+                    <form method="post" th:action="@{/admin/words/{id}/delete(id=${w.id})}"
+                          onsubmit="return confirm('Видалити слово разом з його перекладами?')">
+                        <button type="submit" class="danger">Видалити</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

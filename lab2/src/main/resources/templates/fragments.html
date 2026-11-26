@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — Он-лайн словник'">Он-лайн словник</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="nav" th:fragment="nav">
+    <a class="brand" th:href="@{/}">Он-лайн словник</a>
+    <a th:href="@{/translate}">Переклад</a>
+    <span class="sep">|</span>
+    <span class="muted">Адміністратор:</span>
+    <a th:href="@{/admin/languages}">Мови</a>
+    <a th:href="@{/admin/dictionaries}">Словники</a>
+    <a th:href="@{/admin/words}">Слова</a>
+    <a th:href="@{/admin/translations}">Переклади</a>
+    <a th:href="@{/admin/beans}">Біни</a>
+</nav>
+
+<div th:fragment="messages">
+    <div class="alert ok" th:if="${message}" th:text="${message}"></div>
+    <div class="alert err" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>
