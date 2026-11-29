@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Біни')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Біни Spring: анотації та області видимості</h1>
+    <p class="muted">
+        Кожен бін двічі запитується з <code>ApplicationContext</code>.
+        Для singleton повертається той самий екземпляр, для prototype — щоразу новий.
+        Оновіть сторінку: ідентифікатори singleton-бінів не змінюються.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>Бін</th><th>Спосіб реєстрації</th><th>Scope</th><th>Екземпляр №1</th><th>Екземпляр №2</th><th>Той самий?</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${report.beans()}">
+                <td><code th:text="${b.name()}"></code></td>
+                <td th:text="${b.kind()}"></td>
+                <td><span class="tag" th:classappend="${b.scope() == 'prototype'} ? 'proto'" th:text="${b.scope()}"></span></td>
+                <td><code th:text="${b.firstId()}"></code></td>
+                <td><code th:text="${b.secondId()}"></code></td>
+                <td th:text="${b.same()} ? 'так' : 'ні'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section class="card">
+        <h2>prototype у singleton: ін'єкція в поле та <code>ObjectProvider</code></h2>
+        <p>
+            <code>BeanScopeDemoService</code> — singleton. Prototype-бін <code>TranslationSession</code>,
+            ін'єктований у нього напряму в поле, створюється лише раз:
+            <code th:text="${report.fieldInjectedId()}"></code> (не змінюється після оновлення сторінки).
+        </p>
+        <p>
+            Через <code>ObjectProvider.getObject()</code> кожен виклик дає новий екземпляр:
+            <code th:text="${report.providerFirstId()}"></code> і
+            <code th:text="${report.providerSecondId()}"></code>.
+            Саме так <code>TranslatorService</code> створює сесію для кожного перекладу.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Способи ін'єкції залежностей</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Спосіб</th><th>Де використано</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td>Через конструктор</td>
+                    <td><code>LanguageService</code>, <code>DictionaryService</code>, <code>WordService</code>,
+                        <code>TranslationService</code>, <code>TranslatorService</code>, усі контролери</td>
+                </tr>
+                <tr>
+                    <td>Через сетер (<code>@Autowired</code>)</td>
+                    <td><code>WordService.setNormalizer</code>, <code>TranslatorService.setHistory</code></td>
+                </tr>
+                <tr>
+                    <td>Напряму в поле (<code>@Autowired</code>)</td>
+                    <td><code>TranslatorService.sessionProvider</code>, поля <code>BeanScopeDemoService</code></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

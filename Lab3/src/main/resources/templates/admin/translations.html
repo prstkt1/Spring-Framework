@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Переклади')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Переклади</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <form class="card" method="post"
+          th:action="${editing != null} ? @{/admin/translations/{id}(id=${editing.id})} : @{/admin/translations}">
+        <h2 th:text="${editing != null} ? 'Редагування перекладу' : 'Новий переклад'">Новий переклад</h2>
+        <label>Словник
+            <select name="dictionaryId" required>
+                <option th:each="d : ${dictionaries}" th:value="${d.id}" th:text="${d.name}"
+                        th:selected="${editing != null and editing.dictionaryId == d.id}"></option>
+            </select>
+        </label>
+        <label>Слово (мова джерела)
+            <select name="sourceWordId" required>
+                <option th:each="w : ${words}" th:value="${w.id}"
+                        th:text="${w.text + ' (' + languagesById[w.languageId].code + ')'}"
+                        th:selected="${editing != null and editing.sourceWordId == w.id}"></option>
+            </select>
+        </label>
+        <label>Переклад (мова перекладу)
+            <select name="targetWordId" required>
+                <option th:each="w : ${words}" th:value="${w.id}"
+                        th:text="${w.text + ' (' + languagesById[w.languageId].code + ')'}"
+                        th:selected="${editing != null and editing.targetWordId == w.id}"></option>
+            </select>
+        </label>
+        <p class="muted">Мови слів мають збігатися з мовами обраного словника — це перевіряє сервіс.</p>
+        <div class="buttons">
+            <button type="submit" th:text="${editing != null} ? 'Зберегти' : 'Додати'">Додати</button>
+            <a class="btn secondary" th:if="${editing != null}" th:href="@{/admin/translations}">Скасувати</a>
+        </div>
+    </form>
+
+    <p class="muted" th:if="${#lists.isEmpty(translations)}">Записів поки немає.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(translations)}">
+        <table>
+            <thead><tr><th>ID</th><th>Словник</th><th>Слово</th><th>Переклад</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${translations}">
+                <td th:text="${t.id}"></td>
+                <td th:text="${dictionariesById[t.dictionaryId].name}"></td>
+                <td th:text="${wordsById[t.sourceWordId].text}"></td>
+                <td th:text="${wordsById[t.targetWordId].text}"></td>
+                <td class="actions">
+                    <a th:href="@{/admin/translations/{id}/edit(id=${t.id})}">Редагувати</a>
+                    <form method="post" th:action="@{/admin/translations/{id}/delete(id=${t.id})}"
+                          data-confirm="Видалити переклад?">
+                        <button type="submit" class="danger">Видалити</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
