@@ -1,0 +1,1109 @@
+openapi: 3.1.0
+info:
+  title: Он-лайн словник API
+  description: "RESTful вебсервіс: мови, словники, слова, переклади. Помилки повер\
+    таються як application/problem+json (RFC 9457)."
+  version: "1.0"
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+tags:
+- name: Мови
+  description: Операції з ресурсом languages
+- name: Переклади
+  description: Операції з ресурсом translations
+- name: Словники
+  description: Операції з ресурсом dictionaries
+- name: Слова
+  description: Операції з ресурсом words
+paths:
+  /api/v1/words/{id}:
+    get:
+      tags:
+      - Слова
+      summary: Отримати слово за ID
+      description: Повертає один ресурс колекції words за його ідентифікатором.
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Ресурс знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WordResponse"
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    put:
+      tags:
+      - Слова
+      summary: Повністю оновити слово
+      description: Замінює всі змінювані поля наявного ресурсу. Усі поля тіла запиту
+        обовʼязкові. Новий ресурс не створюється.
+      operationId: replace
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WordRequest"
+        required: true
+      responses:
+        "200":
+          description: Ресурс оновлено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WordResponse"
+        "400":
+          description: Некоректний JSON або ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "Дублікат слова або зміна мови слова, що має переклади"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    delete:
+      tags:
+      - Слова
+      summary: Видалити слово
+      description: "Видаляє слово разом з усіма перекладами, у яких воно бере учас\
+        ть."
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "204":
+          description: Ресурс видалено
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    patch:
+      tags:
+      - Слова
+      summary: Частково оновити слово
+      description: "Формат визначає Content-Type: application/merge-patch+json (RFC\
+        \ 7386) або application/json-patch+json (RFC 6902: add, remove, replace, move,\
+        \ copy, test). Змінювані поля: text, languageId, обидва обовʼязкові в резу\
+        льтаті. Операції JSON Patch застосовуються атомарно."
+      operationId: patch
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        description: Документ часткового оновлення
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+            example:
+              text: котик
+          application/json-patch+json:
+            schema:
+              type: array
+              items:
+                type: object
+            example:
+            - op: replace
+              path: /text
+              value: котик
+        required: true
+      responses:
+        "200":
+          description: Ресурс оновлено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WordResponse"
+        "400":
+          description: "Некоректний JSON, формат патча або ID"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "Операцію JSON Patch неможливо застосувати (зокрема невдали\
+            й test), дублікат слова або зміна мови слова з перекладами"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Непідтримуваний Content-Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Результат патча не проходить перевірку
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/translations/{id}:
+    get:
+      tags:
+      - Переклади
+      summary: Отримати переклад за ID
+      description: Повертає один ресурс колекції translations за його ідентифікатором.
+      operationId: get_1
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Ресурс знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResponse"
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    put:
+      tags:
+      - Переклади
+      summary: Повністю оновити переклад
+      description: Замінює всі змінювані поля наявного ресурсу. Усі поля тіла запиту
+        обовʼязкові. Новий ресурс не створюється.
+      operationId: replace_1
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslationRequest"
+        required: true
+      responses:
+        "200":
+          description: Ресурс оновлено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResponse"
+        "400":
+          description: Некоректний JSON або ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Такий переклад уже існує
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    delete:
+      tags:
+      - Переклади
+      summary: Видалити переклад
+      description: Видаляє переклад. Самі слова залишаються.
+      operationId: delete_1
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "204":
+          description: Ресурс видалено
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/languages/{id}:
+    get:
+      tags:
+      - Мови
+      summary: Отримати мову за ID
+      description: Повертає один ресурс колекції languages за його ідентифікатором.
+      operationId: get_2
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Ресурс знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LanguageResponse"
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    put:
+      tags:
+      - Мови
+      summary: Повністю оновити мову
+      description: Замінює всі змінювані поля наявного ресурсу. Усі поля тіла запиту
+        обовʼязкові. Новий ресурс не створюється.
+      operationId: replace_2
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LanguageRequest"
+        required: true
+      responses:
+        "200":
+          description: Ресурс оновлено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LanguageResponse"
+        "400":
+          description: Некоректний JSON або ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Мову з таким кодом уже має інший ресурс
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    delete:
+      tags:
+      - Мови
+      summary: Видалити мову
+      description: "Видаляє мову. Операція заборонена, якщо мову використовують сл\
+        ова або словники."
+      operationId: delete_2
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "204":
+          description: Ресурс видалено
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Мову використовують слова або словники
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/dictionaries/{id}:
+    get:
+      tags:
+      - Словники
+      summary: Отримати словник за ID
+      description: Повертає один ресурс колекції dictionaries за його ідентифікатором.
+      operationId: get_3
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Ресурс знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictionaryResponse"
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    put:
+      tags:
+      - Словники
+      summary: Повністю оновити словник
+      description: Замінює всі змінювані поля наявного ресурсу. Усі поля тіла запиту
+        обовʼязкові. Новий ресурс не створюється.
+      operationId: replace_3
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DictionaryRequest"
+        required: true
+      responses:
+        "200":
+          description: Ресурс оновлено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictionaryResponse"
+        "400":
+          description: Некоректний JSON або ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Пара мов зайнята або у словнику з перекладами змінюють мови
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    delete:
+      tags:
+      - Словники
+      summary: Видалити словник
+      description: Видаляє словник разом з усіма його перекладами.
+      operationId: delete_3
+      parameters:
+      - name: id
+        in: path
+        description: Ідентифікатор ресурсу
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "204":
+          description: Ресурс видалено
+        "400":
+          description: ID не є цілим числом
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Ресурс не знайдено
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/words:
+    get:
+      tags:
+      - Слова
+      summary: Список слів з фільтрацією та пагінацією
+      description: Повертає сторінку слів. Фільтри languageId і text необовʼязкові
+        та поєднуються через AND. text шукає підрядок без урахування регістру. Сторінка
+        за межами результатів повертає порожній content.
+      operationId: list
+      parameters:
+      - name: languageId
+        in: query
+        description: Фільтр за ID мови
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: text
+        in: query
+        description: Фільтр за частиною тексту
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        description: "Номер сторінки, з 0"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: "Розмір сторінки, 1-100"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sort
+        in: query
+        description: "Сортування: поле (id або text) і напрямок (asc або desc)"
+        required: false
+        schema:
+          type: string
+          default: "id,asc"
+        example: "text,asc"
+      responses:
+        "200":
+          description: Сторінку сформовано
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseWordResponse"
+        "400":
+          description: "Некоректні page, size, sort або тип параметра"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    post:
+      tags:
+      - Слова
+      summary: Створити слово
+      description: Створює новий ресурс у колекції words. Адреса створеного ресурсу
+        повертається в заголовку Location.
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WordRequest"
+        required: true
+      responses:
+        "201":
+          description: Ресурс створено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WordResponse"
+        "400":
+          description: Некоректний JSON
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Таке слово вже є в цій мові
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/translations:
+    get:
+      tags:
+      - Переклади
+      summary: Список перекладів
+      description: "Повертає всі ресурси колекції translations, впорядковані за ID."
+      operationId: list_1
+      responses:
+        "200":
+          description: Список отримано
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TranslationResponse"
+    post:
+      tags:
+      - Переклади
+      summary: Створити переклад
+      description: Створює новий ресурс у колекції translations. Адреса створеного
+        ресурсу повертається в заголовку Location.
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslationRequest"
+        required: true
+      responses:
+        "201":
+          description: Ресурс створено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResponse"
+        "400":
+          description: Некоректний JSON
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Такий переклад уже існує
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/languages:
+    get:
+      tags:
+      - Мови
+      summary: Список мов
+      description: "Повертає всі ресурси колекції languages, впорядковані за ID."
+      operationId: list_2
+      responses:
+        "200":
+          description: Список отримано
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LanguageResponse"
+    post:
+      tags:
+      - Мови
+      summary: Створити мову
+      description: Створює новий ресурс у колекції languages. Адреса створеного ресурсу
+        повертається в заголовку Location.
+      operationId: create_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LanguageRequest"
+        required: true
+      responses:
+        "201":
+          description: Ресурс створено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LanguageResponse"
+        "400":
+          description: Некоректний JSON
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Мова з таким кодом уже існує
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/dictionaries:
+    get:
+      tags:
+      - Словники
+      summary: Список словників
+      description: "Повертає всі ресурси колекції dictionaries, впорядковані за ID."
+      operationId: list_3
+      responses:
+        "200":
+          description: Список отримано
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DictionaryResponse"
+    post:
+      tags:
+      - Словники
+      summary: Створити словник
+      description: Створює новий ресурс у колекції dictionaries. Адреса створеного
+        ресурсу повертається в заголовку Location.
+      operationId: create_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DictionaryRequest"
+        required: true
+      responses:
+        "201":
+          description: Ресурс створено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictionaryResponse"
+        "400":
+          description: Некоректний JSON
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Словник для цієї пари мов уже існує
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "415":
+          description: Content-Type не application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Порушено правила перевірки даних
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+components:
+  schemas:
+    WordRequest:
+      type: object
+      description: Дані для створення або повної заміни ресурсу «Word»
+      properties:
+        text:
+          type: string
+          description: "Текст слова; нормалізується (нижній регістр, зайві пробіли\
+            \ прибираються)"
+          example: кіт
+        languageId:
+          type: integer
+          format: int64
+          description: ID мови слова
+          example: 1
+      required:
+      - languageId
+      - text
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        properties:
+          type: object
+          additionalProperties: {}
+    WordResponse:
+      type: object
+      description: Представлення ресурсу «Word»
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Ідентифікатор
+          example: 1
+        text:
+          type: string
+          description: "Текст слова; нормалізується (нижній регістр, зайві пробіли\
+            \ прибираються)"
+          example: кіт
+        languageId:
+          type: integer
+          format: int64
+          description: ID мови слова
+          example: 1
+      required:
+      - id
+      - languageId
+      - text
+    TranslationRequest:
+      type: object
+      description: Дані для створення або повної заміни ресурсу «Translation»
+      properties:
+        dictionaryId:
+          type: integer
+          format: int64
+          description: ID словника
+          example: 1
+        sourceWordId:
+          type: integer
+          format: int64
+          description: ID слова мовою джерела словника
+          example: 1
+        targetWordId:
+          type: integer
+          format: int64
+          description: ID слова мовою перекладу словника
+          example: 5
+      required:
+      - dictionaryId
+      - sourceWordId
+      - targetWordId
+    TranslationResponse:
+      type: object
+      description: Представлення ресурсу «Translation»
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Ідентифікатор
+          example: 1
+        dictionaryId:
+          type: integer
+          format: int64
+          description: ID словника
+          example: 1
+        sourceWordId:
+          type: integer
+          format: int64
+          description: ID слова мовою джерела словника
+          example: 1
+        targetWordId:
+          type: integer
+          format: int64
+          description: ID слова мовою перекладу словника
+          example: 5
+      required:
+      - dictionaryId
+      - id
+      - sourceWordId
+      - targetWordId
+    LanguageRequest:
+      type: object
+      description: Дані для створення або повної заміни ресурсу «Language»
+      properties:
+        code:
+          type: string
+          description: "Код мови, унікальний"
+          example: uk
+        name:
+          type: string
+          description: Назва мови
+          example: Українська
+      required:
+      - code
+      - name
+    LanguageResponse:
+      type: object
+      description: Представлення ресурсу «Language»
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Ідентифікатор
+          example: 1
+        code:
+          type: string
+          description: "Код мови, унікальний"
+          example: uk
+        name:
+          type: string
+          description: Назва мови
+          example: Українська
+      required:
+      - code
+      - id
+      - name
+    DictionaryRequest:
+      type: object
+      description: Дані для створення або повної заміни ресурсу «Dictionary»
+      properties:
+        name:
+          type: string
+          description: Назва словника
+          example: Українсько-англійський
+        sourceLanguageId:
+          type: integer
+          format: int64
+          description: ID мови джерела
+          example: 1
+        targetLanguageId:
+          type: integer
+          format: int64
+          description: "ID мови перекладу, відмінний від мови джерела"
+          example: 2
+      required:
+      - name
+      - sourceLanguageId
+      - targetLanguageId
+    DictionaryResponse:
+      type: object
+      description: Представлення ресурсу «Dictionary»
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Ідентифікатор
+          example: 1
+        name:
+          type: string
+          description: Назва словника
+          example: Українсько-англійський
+        sourceLanguageId:
+          type: integer
+          format: int64
+          description: ID мови джерела
+          example: 1
+        targetLanguageId:
+          type: integer
+          format: int64
+          description: "ID мови перекладу, відмінний від мови джерела"
+          example: 2
+      required:
+      - id
+      - name
+      - sourceLanguageId
+      - targetLanguageId
+    PageResponseWordResponse:
+      type: object
+      description: Одна сторінка результатів
+      properties:
+        content:
+          type: array
+          description: Елементи сторінки
+          items:
+            $ref: "#/components/schemas/WordResponse"
+        page:
+          type: integer
+          format: int32
+          description: "Номер сторінки, з 0"
+          example: 0
+        size:
+          type: integer
+          format: int32
+          description: Розмір сторінки
+          example: 10
+        totalElements:
+          type: integer
+          format: int64
+          description: Кількість елементів після фільтрації
+          example: 14
+        totalPages:
+          type: integer
+          format: int32
+          description: Кількість сторінок
+          example: 2
