@@ -1,0 +1,1276 @@
+{
+  "info": {
+    "name": "Online Dictionary API (Lab5)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Мови",
+      "item": [
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/languages",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"code\", \"name\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"code\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Створити мову A",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/languages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\":\"{{codeA}}\",\"name\":\"Тестова A\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"code\", \"name\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"code\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}}}));",
+                  "pm.test(\"Є Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"langA\", pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const s = Date.now().toString(36);",
+                  "pm.collectionVariables.set(\"codeA\", \"a\" + s);",
+                  "pm.collectionVariables.set(\"codeB\", \"b\" + s);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Створити мову B",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/languages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\":\"{{codeB}}\",\"name\":\"Тестова B\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"langB\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отримати",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/languages/{{langA}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"code\", \"name\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"code\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Оновити",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/languages/{{langA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\":\"{{codeA}}\",\"name\":\"Нова назва\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"name\", () => pm.expect(pm.response.json().name).to.eql(\"Нова назва\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Дублікат коду",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/languages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\":\"{{codeA}}\",\"name\":\"Дубль\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Порожні поля",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/languages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Словники",
+      "item": [
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/dictionaries",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"name\", \"sourceLanguageId\", \"targetLanguageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}, \"sourceLanguageId\": {\"type\": \"integer\"}, \"targetLanguageId\": {\"type\": \"integer\"}}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Створити",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/dictionaries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Тестовий\",\"sourceLanguageId\":{{langA}},\"targetLanguageId\":{{langB}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"name\", \"sourceLanguageId\", \"targetLanguageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}, \"sourceLanguageId\": {\"type\": \"integer\"}, \"targetLanguageId\": {\"type\": \"integer\"}}}));",
+                  "pm.test(\"Є Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"dictId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отримати",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/dictionaries/{{dictId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"name\", \"sourceLanguageId\", \"targetLanguageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}, \"sourceLanguageId\": {\"type\": \"integer\"}, \"targetLanguageId\": {\"type\": \"integer\"}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Оновити",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/dictionaries/{{dictId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Оновлений\",\"sourceLanguageId\":{{langA}},\"targetLanguageId\":{{langB}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"name\", () => pm.expect(pm.response.json().name).to.eql(\"Оновлений\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Слова: CRUD, фільтри, пагінація",
+      "item": [
+        {
+          "name": "Створити слово A",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/words",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"альфа\",\"languageId\":{{langA}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"text\", \"languageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"text\": {\"type\": \"string\"}, \"languageId\": {\"type\": \"integer\"}}}));",
+                  "pm.test(\"Є Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"wordA\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Створити слово B",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/words",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"beta\",\"languageId\":{{langB}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"wordB\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отримати",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"text\", \"languageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"text\": {\"type\": \"string\"}, \"languageId\": {\"type\": \"integer\"}}}));",
+                  "pm.test(\"text\", () => pm.expect(pm.response.json().text).to.eql(\"альфа\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повна заміна",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"гамма\",\"languageId\":{{langA}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"text\", () => pm.expect(pm.response.json().text).to.eql(\"гамма\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Фільтр і пагінація",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words?languageId={{langA}}&text=гам&page=0&size=5&sort=text,asc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"content\", \"page\", \"size\", \"totalElements\", \"totalPages\"], \"properties\": {\"content\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"text\", \"languageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"text\": {\"type\": \"string\"}, \"languageId\": {\"type\": \"integer\"}}}}, \"page\": {\"type\": \"integer\"}, \"size\": {\"type\": \"integer\"}, \"totalElements\": {\"type\": \"integer\"}, \"totalPages\": {\"type\": \"integer\"}}}));",
+                  "pm.test(\"totalElements\", () => pm.expect(pm.response.json().totalElements).to.eql(1));",
+                  "pm.test(\"size\", () => pm.expect(pm.response.json().size).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Некоректний size",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words?size=0",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Некоректний sort",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words?sort=color",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Часткове оновлення",
+      "item": [
+        {
+          "name": "Merge Patch (RFC 7386)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"дельта\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"text\", \"languageId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"text\": {\"type\": \"string\"}, \"languageId\": {\"type\": \"integer\"}}}));",
+                  "pm.test(\"text\", () => pm.expect(pm.response.json().text).to.eql(\"дельта\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JSON Patch (RFC 6902)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"op\":\"test\",\"path\":\"/text\",\"value\":\"дельта\"},{\"op\":\"replace\",\"path\":\"/text\",\"value\":\"омега\"}]"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"text\", () => pm.expect(pm.response.json().text).to.eql(\"омега\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JSON Patch: невдалий test",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"op\":\"test\",\"path\":\"/text\",\"value\":\"інше\"}]"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Merge Patch: видалення поля",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":null}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Невірний формат JSON Patch",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"op\":\"replace\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Непідтримуваний тип",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "text"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 415\", () => pm.response.to.have.status(415));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Переклади",
+      "item": [
+        {
+          "name": "Створити",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/translations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dictionaryId\":{{dictId}},\"sourceWordId\":{{wordA}},\"targetWordId\":{{wordB}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"dictionaryId\", \"sourceWordId\", \"targetWordId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"dictionaryId\": {\"type\": \"integer\"}, \"sourceWordId\": {\"type\": \"integer\"}, \"targetWordId\": {\"type\": \"integer\"}}}));",
+                  "pm.test(\"Є Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"trId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/translations",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"dictionaryId\", \"sourceWordId\", \"targetWordId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"dictionaryId\": {\"type\": \"integer\"}, \"sourceWordId\": {\"type\": \"integer\"}, \"targetWordId\": {\"type\": \"integer\"}}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отримати",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/translations/{{trId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"dictionaryId\", \"sourceWordId\", \"targetWordId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"dictionaryId\": {\"type\": \"integer\"}, \"sourceWordId\": {\"type\": \"integer\"}, \"targetWordId\": {\"type\": \"integer\"}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Оновити",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/translations/{{trId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dictionaryId\":{{dictId}},\"sourceWordId\":{{wordA}},\"targetWordId\":{{wordB}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Відповідає схемі\", () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"dictionaryId\", \"sourceWordId\", \"targetWordId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"dictionaryId\": {\"type\": \"integer\"}, \"sourceWordId\": {\"type\": \"integer\"}, \"targetWordId\": {\"type\": \"integer\"}}}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Помилки",
+      "item": [
+        {
+          "name": "Не знайдено",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words/999999",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ID не число",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words/abc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Зламаний JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/words",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Неіснуюча мова",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/words",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"x\",\"languageId\":999999}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Мова використовується",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/languages/{{langA}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Видалення",
+      "item": [
+        {
+          "name": "Видалити translations trId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/translations/{{trId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видалити words wordA",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видалити words wordB",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/words/{{wordB}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видалити dictionaries dictId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/dictionaries/{{dictId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видалити languages langA",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/languages/{{langA}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видалити languages langB",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/languages/{{langB}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Видалене не знайдено",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words/{{wordA}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Транзакції",
+      "item": [
+        {
+          "name": "Успішний імпорт",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/dictionaries/1/entries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"entries\":[{\"source\":\"{{okWord}}\",\"targets\":[\"t-{{okWord}}\"]}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Створено 2 слова\", () => pm.expect(r.wordsCreated).to.eql(2));",
+                  "pm.collectionVariables.set(\"txSource\", r.translations[0].sourceWordId);",
+                  "pm.collectionVariables.set(\"txTarget\", r.translations[0].targetWordId);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const s = Date.now().toString(36);",
+                  "pm.collectionVariables.set(\"okWord\", \"ok\" + s);",
+                  "pm.collectionVariables.set(\"badWord\", \"rollback\" + s);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Після commit слова є в БД",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words?text={{okWord}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Знайдено 2 слова\", () => pm.expect(pm.response.json().totalElements).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Помилка в другій статті (422)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/dictionaries/1/entries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"entries\":[{\"source\":\"{{badWord}}\",\"targets\":[\"t-{{badWord}}\"]},{\"source\":\"x\",\"targets\":[\" \"]}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Після rollback нічого не збережено",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words?text={{badWord}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Знайдено 0 слів\", () => pm.expect(pm.response.json().totalElements).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Дублікат перекладу (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/dictionaries/1/entries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"entries\":[{\"source\":\"{{badWord}}\",\"targets\":[\"t-{{badWord}}\",\"t-{{badWord}}\"]}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Після 409 теж нічого",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/words?text={{badWord}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Знайдено 0 слів\", () => pm.expect(pm.response.json().totalElements).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Неіснуючий словник (404)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/dictionaries/999999/entries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"entries\":[{\"source\":\"a\",\"targets\":[\"b\"]}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Прибрати тестове слово",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/words/{{txSource}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Прибрати тестовий переклад-слово",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/words/{{txTarget}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

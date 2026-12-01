@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Переклад')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Переклад</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="grid">
+
+        <form class="card" method="get" th:action="@{/translate}">
+            <h2>За словником</h2>
+            <label>Словник
+                <select name="dictionaryId" required>
+                    <option th:each="d : ${dictionaries}" th:value="${d.id}" th:text="${d.name}"
+                            th:selected="${dictionaryId != null and dictionaryId == d.id}"></option>
+                </select>
+            </label>
+            <label>Слово
+                <input type="text" name="word" required th:value="${dictionaryId != null} ? ${word}">
+            </label>
+            <button type="submit">Перекласти</button>
+        </form>
+
+        <!-- Форма Б: переклад за парою мов -->
+        <form class="card" method="get" th:action="@{/translate}">
+            <h2>За мовами</h2>
+            <label>З мови
+                <select name="fromId" required>
+                    <option th:each="l : ${languages}" th:value="${l.id}" th:text="${l.name}"
+                            th:selected="${fromId != null and fromId == l.id}"></option>
+                </select>
+            </label>
+            <label>На мову
+                <select name="toId" required>
+                    <option th:each="l : ${languages}" th:value="${l.id}" th:text="${l.name}"
+                            th:selected="${toId != null and toId == l.id}"></option>
+                </select>
+            </label>
+            <label>Слово
+                <input type="text" name="word" required th:value="${dictionaryId == null} ? ${word}">
+            </label>
+            <button type="submit">Перекласти</button>
+        </form>
+    </div>
+
+    <section class="card result" th:if="${result != null}">
+        <h2>Результат</h2>
+        <p>
+            Слово «<b th:text="${result.query}"></b>» у словнику
+            «<span th:text="${result.dictionary.name}"></span>»:
+        </p>
+        <!-- Елемент вибору: вигляд результату залежить від кількості перекладів -->
+        <th:block th:switch="${#lists.size(result.translations)}">
+            <p class="muted" th:case="0">Переклад не знайдено.</p>
+            <p th:case="1">Переклад: <b th:text="${result.translations[0]}"></b></p>
+            <th:block th:case="*">
+                <p>Знайдено варіантів: <span th:text="${#lists.size(result.translations)}"></span></p>
+                <ol>
+                    <li th:each="t : ${result.translations}" th:text="${t}"></li>
+                </ol>
+            </th:block>
+        </th:block>
+    </section>
+
+    <p class="muted" th:if="${history.isEmpty()}">Історія перекладів поки порожня.</p>
+
+    <section th:unless="${history.isEmpty()}">
+        <h2>Останні переклади</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>№</th><th>Час</th><th>Слово</th><th>Словник</th><th>Переклад</th><th>Сесія</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s, row : ${history}" th:classappend="${row.first} ? 'latest'">
+                    <td th:text="${row.count}"></td>
+                    <td th:text="${#temporals.format(s.startedAt, 'dd.MM.yyyy HH:mm:ss')}"></td>
+                    <td th:text="${s.query}"></td>
+                    <td th:text="${s.dictionaryName}"></td>
+                    <td th:text="${s.translations.isEmpty() ? null : #strings.listJoin(s.translations, ', ')} ?: '—'"></td>
+                    <td><code th:text="${s.shortId}"></code></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

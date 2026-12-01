@@ -1,0 +1,12 @@
+package dictionary.config;
+
+import org.springframework.context.annotation.Configuration;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
+
+@Configuration
+@OpenAPIDefinition(info = @Info(title = "Он-лайн словник API", version = "2.0",
+        description = "RESTful вебсервіс: мови, словники, слова, переклади. Помилки повертаються як application/problem+json (RFC 9457)."))
+public class OpenApiConfig {
+}

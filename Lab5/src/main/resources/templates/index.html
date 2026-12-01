@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Головна')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Он-лайн словник</h1>
+    <p class="muted">Лабораторна робота №3 — використання шаблонізаторів (Thymeleaf).</p>
+
+    <div class="grid">
+        <section class="card">
+            <h2>Користувач</h2>
+            <p>Оберіть словник або пару мов і перекладіть слово.</p>
+            <a class="btn" th:href="@{/translate}">Перейти до перекладу</a>
+        </section>
+
+        <section class="card">
+            <h2>Адміністратор</h2>
+            <p>Створення, редагування та видалення мов, словників, слів і перекладів.</p>
+            <p>
+                <a th:href="@{/admin/languages}">Мови</a> ·
+                <a th:href="@{/admin/dictionaries}">Словники</a> ·
+                <a th:href="@{/admin/words}">Слова</a> ·
+                <a th:href="@{/admin/translations}">Переклади</a>
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>Демонстрація Spring</h2>
+            <p>Анотації стереотипів, <code>@Bean</code>, singleton / prototype, способи ін'єкції.</p>
+            <a class="btn secondary" th:href="@{/admin/beans}">Показати біни</a>
+        </section>
+    </div>
+</main>
+</body>
+</html>
